@@ -22,6 +22,8 @@ export function AuthProvider({ children }) {
   async function signup(email, password, role, name) {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
+    const token = await user.getIdToken();
+    localStorage.setItem('token', token);
     
     // Store extra user details in Realtime Database
     await set(ref(db, `users/${user.uid}`), {
@@ -35,12 +37,16 @@ export function AuthProvider({ children }) {
     return userCredential;
   }
 
-  function login(email, password) {
-    return signInWithEmailAndPassword(auth, email, password);
+  async function login(email, password) {
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const token = await userCredential.user.getIdToken();
+    localStorage.setItem('token', token);
+    return userCredential;
   }
 
   function logout() {
     setUserRole(null);
+    localStorage.removeItem('token');
     return signOut(auth);
   }
 
@@ -48,6 +54,11 @@ export function AuthProvider({ children }) {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
       if (user) {
+        const existingToken = localStorage.getItem('token');
+        if (!existingToken) {
+          const token = await user.getIdToken();
+          localStorage.setItem('token', token);
+        }
         // Fetch user role
         const userRef = ref(db, `users/${user.uid}`);
         const snapshot = await get(userRef);

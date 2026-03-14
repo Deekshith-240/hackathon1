@@ -7,6 +7,7 @@ import { LogOut, Heart, User } from 'lucide-react';
 export default function Navbar() {
   const { currentUser, userRole, logout } = useAuth();
   const navigate = useNavigate();
+  const isAuthenticated = Boolean(localStorage.getItem('token'));
 
   async function handleLogout() {
     try {
@@ -25,10 +26,22 @@ export default function Navbar() {
           SwasthAi
         </Link>
         <div className="navbar-links">
-          <Link to="/" className="nav-link">Home</Link>
-          <Link to="/vitals" className="nav-link">Vitals</Link>
+          <Link to={isAuthenticated ? "/dashboard" : "/"} className="nav-link">Home</Link>
+          <Link
+            to={isAuthenticated ? "/vitals" : "/login"}
+            className={`nav-link ${!isAuthenticated ? 'nav-link-disabled' : ''}`}
+            aria-disabled={!isAuthenticated}
+          >
+            Vitals
+          </Link>
           <Link to="/diagnostic" className="nav-link">AI Diagnostic</Link>
-          <Link to="/booking" className="nav-link">Doctor Booking</Link>
+          <Link
+            to={isAuthenticated ? "/booking" : "/login"}
+            className={`nav-link ${!isAuthenticated ? 'nav-link-disabled' : ''}`}
+            aria-disabled={!isAuthenticated}
+          >
+            Doctor Booking
+          </Link>
         </div>
         <div className="navbar-auth">
           {currentUser ? (

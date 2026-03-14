@@ -10,6 +10,8 @@ const { google } = require('googleapis');
 const session = require('express-session');
 const { initializeApp } = require('firebase/app');
 const { getDatabase, ref, set } = require('firebase/database');
+const path = require('path');
+const { spawn } = require('child_process');
 require('dotenv').config();
 
 const firebaseConfig = {
@@ -99,6 +101,49 @@ app.get('/api/demo/weekly', (req, res) => {
       { date: 'Sun', steps: 3100 }
     ]
   });
+});
+
+// ── AI Diagnostic (Demo) ───────────────────────────────
+const TRIAGE_SCRIPT = path.resolve(__dirname, '../ai-diagnostic-module/api.py');
+const PYTHON_BIN = process.env.PYTHON_PATH || 'python3';
+
+function runPythonTriage(payload) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(PYTHON_BIN, [TRIAGE_SCRIPT], { stdio: ['pipe', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+
+    child.stdout.on('data', (data) => { stdout += data.toString(); });
+    child.stderr.on('data', (data) => { stderr += data.toString(); });
+
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code !== 0) {
+        return reject(new Error(stderr || `Python exited with code ${code}`));
+      }
+      try {
+        resolve(JSON.parse(stdout));
+      } catch (err) {
+        reject(new Error(`Invalid Python JSON output: ${stdout}`));
+      }
+    });
+
+    child.stdin.write(JSON.stringify(payload));
+    child.stdin.end();
+  });
+}
+
+app.post('/api/triage', (req, res) => {
+  const { symptoms, vitals } = req.body || {};
+  if (!Array.isArray(symptoms) || !vitals) {
+    return res.status(400).json({ error: 'symptoms[] and vitals are required' });
+  }
+  return runPythonTriage({ symptoms, vitals })
+    .then((result) => res.json(result))
+    .catch((err) => {
+      console.error('AI Diagnostic error:', err.message);
+      return res.status(500).json({ error: 'AI diagnostic failed', detail: err.message });
+    });
 });
 
 // ── Helpers ─────────────────────────────────────────────

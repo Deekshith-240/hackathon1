@@ -16,7 +16,8 @@ const MainDashboard = () => {
       title: "AI Diagnostic Module",
       description: "Advanced machine learning algorithms providing early disease detection and diagnostic suggestions based on patient symptoms and historical data.",
       icon: <Brain size={28} color="#3b82f6" />,
-      delay: "delay-1"
+      delay: "delay-1",
+      link: "/diagnostic"
     },
     {
       title: "Predictive Analytics Engine",
@@ -79,15 +80,22 @@ const MainDashboard = () => {
 
         {/* Core Modules Grid */}
         <div className="modules-grid">
-          {modules.map((mod, idx) => (
-            <div key={idx} className={`module-card ${mod.delay}`}>
-              <div className="card-icon-wrapper">
-                {mod.icon}
-              </div>
-              <h3 className="module-title">{mod.title}</h3>
-              <p className="module-desc">{mod.description}</p>
-            </div>
-          ))}
+          {modules.map((mod, idx) => {
+            const Card = mod.link ? Link : 'div';
+            return (
+              <Card
+                key={idx}
+                to={mod.link || undefined}
+                className={`module-card ${mod.delay} ${mod.link ? 'module-link' : ''}`}
+              >
+                <div className="card-icon-wrapper">
+                  {mod.icon}
+                </div>
+                <h3 className="module-title">{mod.title}</h3>
+                <p className="module-desc">{mod.description}</p>
+              </Card>
+            );
+          })}
         </div>
 
       </div>

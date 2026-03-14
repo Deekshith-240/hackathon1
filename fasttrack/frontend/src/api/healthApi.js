@@ -54,3 +54,9 @@ export const getWeeklySteps = async () => {
   const res = await API.get('/api/weekly');
   return res.data.weekly;
 };
+
+// ── AI Diagnostic ────────────────────────────
+export const getTriage = async (payload) => {
+  const res = await API.post('/api/triage', payload);
+  return res.data;
+};

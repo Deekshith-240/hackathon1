@@ -214,6 +214,17 @@ body {
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
 }
 
+.module-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.module-link:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.6);
+  outline-offset: 3px;
+}
+
 .module-card:hover {
   transform: translateY(-8px);
   border-color: rgba(255, 255, 255, 0.8);

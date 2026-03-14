@@ -27,6 +27,7 @@ export default function Navbar() {
         <div className="navbar-links">
           <Link to="/" className="nav-link">Home</Link>
           <Link to="/vitals" className="nav-link">Vitals</Link>
+          <Link to="/diagnostic" className="nav-link">AI Diagnostic</Link>
           <Link to="/booking" className="nav-link">Doctor Booking</Link>
         </div>
         <div className="navbar-auth">

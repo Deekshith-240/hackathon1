@@ -5,6 +5,7 @@ import MainDashboard from './pages/MainDashboard';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import DoctorBooking from './pages/DoctorBooking';
+import AiDiagnostic from './pages/AiDiagnostic';
 import { AuthProvider } from './contexts/AuthContext';
 import Navbar from './components/Navbar';
 
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/booking" element={<DoctorBooking />} />
           <Route path="/vitals" element={<Dashboard />} />
+          <Route path="/diagnostic" element={<AiDiagnostic />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
